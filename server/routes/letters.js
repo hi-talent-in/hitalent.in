@@ -14,6 +14,7 @@ import {
   letterAudit,
   listNotifications,
   markNotificationRead,
+  downloadPdf,
 } from "../views/letters.js";
 
 const router = express.Router();
@@ -30,6 +31,7 @@ router.get("/:id", anyone, wrap(getLetter));
 router.patch("/:id", anyone, requirePermission("letters:create"), wrap(updateLetter));
 router.get("/:id/preview", anyone, wrap(previewLetter));
 router.get("/:id/audit", anyone, wrap(letterAudit));
+router.get("/:id/pdf", usersOnly, wrap(downloadPdf));
 router.post("/:id/submit", anyone, requirePermission("letters:submit"), wrap(submitLetter));
 // Approve and reject never accept the agent token, and need letters:approve,
 // which only the admin role has: staff can't approve, not even their own.
