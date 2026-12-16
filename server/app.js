@@ -9,6 +9,7 @@ import feedbackRoute from "./routes/feedback.js";
 import talent from "./routes/talent.js";
 import staff from "./routes/staff.js";
 import admin from "./routes/admin.js";
+import letters from "./routes/letters.js";
 import { updateProfile, getProfile } from "./views/profile.js";
 import { tokenMiddleware } from "./core/middleware.js";
 import { getJobs } from "./views/fetchJobs.js";
@@ -33,6 +34,7 @@ const appUsage = () => {
   app.use("/talent", talent);
   app.use("/staff", staff);
   app.use("/admin", admin);
+  app.use("/letters", letters);
   app.post("/profile/", tokenMiddleware, updateProfile);
   app.get("/profile/", tokenMiddleware, getProfile);
   app.get("/jobs", getJobs);

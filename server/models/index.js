@@ -3,3 +3,4 @@ import "./user.js";
 import "./userRole.js";
 import "./staff.js";
 import "./learningPath.js";
+import "./letter.js";
