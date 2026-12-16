@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { jwtDecode } from "jwt-decode";
 import qs from "qs";
 import { User } from "../models/user.js";
+import { ensureConfiguredAdmin, loginRoleFields } from "../core/auth.js";
 import { Path, KeyValuePairs } from "../models/learningPath.js";
 import { removeTreeData } from "../views/dashboard/functions/removeTreeData.js";
 import { updateObject } from "./dashboard/functions/updateObject.js";
@@ -59,10 +60,13 @@ const jwtTokenFunc = async (res, user) => {
     if (user.talentType) {
       tokens.talentType = user.talentType;
     }
+    await ensureConfiguredAdmin(user);
+    const { roles, isAdmin } = await loginRoleFields(user);
+    tokens.roles = roles;
     let accType = [];
-    if (user.isAdmin) {
+    if (isAdmin) {
       accType.push("isA", "isS", "isT", "isM");
-      tokens.isAdmin = user.isAdmin;
+      tokens.isAdmin = isAdmin;
     } else if (user.isStaff) {
       accType.push("isS", "isT", "isM");
       tokens.isStaff = user.isStaff;

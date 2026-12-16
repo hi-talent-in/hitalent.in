@@ -10,6 +10,8 @@ import {
   getTalentProgress,
 } from "../views/staff/talents.js";
 import { tokenMiddleware } from "../core/middleware.js";
+import { authenticate, can, requirePermission } from "../core/auth.js";
+import { wrap } from "../core/wrap.js";
 import { getTalentRole, editTalentRole } from "../views/staff/core.js";
 
 const staffRouter = express.Router();
@@ -18,8 +20,17 @@ staffRouter.route("/login/").post(googleLogin);
 staffRouter.route("/talents").get(tokenMiddleware, getTalents);
 staffRouter.route("/talents/progress").get(tokenMiddleware, getTalentProgress);
 staffRouter.route("/talents/perms").get(tokenMiddleware, getTalentPerm);
-staffRouter.route("/talent/roles").get(tokenMiddleware, getTalentRole);
-staffRouter.route("/talent/roles").post(tokenMiddleware, editTalentRole);
+// Listing users is for staff and admin; changing anyone's flags is admin only.
+const staffOrAdmin = (req, res, next) =>
+  can(req, "roles:manage") || req.principal.roles.includes("staff")
+    ? next()
+    : res.status(403).json({ error: "Forbidden" });
+staffRouter
+  .route("/talent/roles")
+  .get(wrap(authenticate()), staffOrAdmin, getTalentRole);
+staffRouter
+  .route("/talent/roles")
+  .post(wrap(authenticate()), requirePermission("roles:manage"), editTalentRole);
 
 staffRouter
   .route("/delete/talent/perm/:talentPermId")
