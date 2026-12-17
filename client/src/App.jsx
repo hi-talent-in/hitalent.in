@@ -14,6 +14,7 @@ import JobDashboard from "./components/dashboard/JobDashboard";
 import GoogleLogin from "./components/staff/GoogleLogin";
 import Contacts from "./components/staff/Contacts";
 import Feedbacks from "./components/staff/Feedbacks";
+import Letters from "./components/letters";
 
 const routes = createBrowserRouter([
   {
@@ -31,6 +32,10 @@ const routes = createBrowserRouter([
       {
         path: "feedbacks",
         element: <Feedbacks />,
+      },
+      {
+        path: "letters",
+        element: <Letters />,
       },
       {
         path: "dashboard",

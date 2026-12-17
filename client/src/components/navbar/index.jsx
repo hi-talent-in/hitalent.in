@@ -64,6 +64,11 @@ const Navbar = () => {
       path: "/jobs",
       active: pathname === "/jobs",
     },
+    {
+      title: "Letters",
+      path: "/letters",
+      active: pathname === "/letters",
+    },
   ];
 
   const navItems = (
