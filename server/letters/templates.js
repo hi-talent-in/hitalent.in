@@ -37,7 +37,7 @@ export const TEMPLATES = {
     fields: [
       ...common,
       { name: "endDate", label: "End date", type: "date", required: true },
-      { name: "college", label: "Student of (college / degree)", required: true },
+      { name: "college", label: "Student of (e.g. \"student of Example College, B.Tech\")", required: true },
       { name: "project", label: "Project / area", required: true },
       { name: "contributions", label: "Work summary: 2–3 key contributions", type: "text", required: true },
     ],

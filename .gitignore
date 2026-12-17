@@ -31,3 +31,11 @@ privkey.pem
 yarn.lock
 
 files
+
+# Letter signature image: never commit it (this repo is public). Keep it
+# outside the repo and point LETTER_SIGNATURE_PATH at it.
+*signature*.png
+*signature*.jpg
+*signature*.jpeg
+*signature*.webp
+signature/

@@ -6,8 +6,10 @@ import {
   validateFields,
   renderLetterHtml,
 } from "../letters/templates.js";
+import { renderPdf } from "../letters/pdf.js";
 import {
   audit,
+  canDownload,
   isAuthor,
   canView,
   visibleWhere,
@@ -237,3 +239,19 @@ export const markNotificationRead = async (req, res) => {
   return res.status(200).json(row);
 };
 
+
+// GET /letters/:id/pdf: the signed PDF, only once approved.
+export const downloadPdf = async (req, res) => {
+  const letter = await loadVisible(req, res);
+  if (!letter) return;
+  if (!canDownload(letter, req.principal)) return res.status(403).json({ error: "Forbidden" });
+  if (letter.status !== "approved") {
+    return res.status(409).json({ error: "The letter isn't approved yet" });
+  }
+  const pdf = await renderPdf(letter);
+  await audit(letter, req.principal, "downloaded");
+  const filename = `${letter.reference.replace(/\//g, "-")}.pdf`;
+  res.set("Content-Type", "application/pdf");
+  res.set("Content-Disposition", `attachment; filename="${filename}"`);
+  return res.status(200).send(Buffer.from(pdf));
+};
