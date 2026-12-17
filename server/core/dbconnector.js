@@ -11,6 +11,7 @@ const dbPort = process.env.DBPORT;
 export const sequelize = new Sequelize(dbName, dbUser, dbPass, {
   dialect: "postgres",
   host: dbHost,
+  port: dbPort,
   logging: false,
 });
 
@@ -30,6 +31,11 @@ export const dbConnect = async () => {
 
 export const sqConnect = async () => {
   await sequelize.authenticate().then(async () => {
+    // Load every model and run the roles migration before sync, so that
+    // sync's alter mode cannot drop users."isAdmin" before it is migrated.
+    await import("../models/index.js");
+    const { migrateRoles } = await import("./migrations.js");
+    await migrateRoles();
     await sequelize
       .sync({ force: false, alter: true })
       .then(() => {

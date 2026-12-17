@@ -6,7 +6,9 @@
   "description": "HiTalent's Backend Services",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "test": "node --import ./test/env.js --test --test-concurrency=1 \"test/**/*.test.js\"",
+    "migrate": "node migrate.js"
   },
   "type": "module",
   "dependencies": {
@@ -26,5 +28,8 @@
     "puppeteer": "^21.4.1",
     "qs": "^6.11.2",
     "sequelize": "^6.33.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
   }
 }

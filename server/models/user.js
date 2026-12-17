@@ -33,11 +33,6 @@ User.init(
       allowNull: true,
       defaultValue: true,
     },
-    isAdmin: {
-      type: DataTypes.BOOLEAN,
-      allowNull: true,
-      defaultValue: false,
-    },
     isStaff: {
       type: DataTypes.BOOLEAN,
       allowNull: true,

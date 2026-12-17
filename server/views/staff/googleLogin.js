@@ -1,6 +1,7 @@
 import axios from "axios";
 import jwt from "jsonwebtoken";
 import { User } from "../../models/user.js";
+import { ensureConfiguredAdmin, loginRoleFields } from "../../core/auth.js";
 import { Path, KeyValuePairs } from "../../models/learningPath.js";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
@@ -22,9 +23,12 @@ const jwtTokenFunc = async (res, user) => {
       longestStreak: user.longestStreak,
       currentStreak: user.currentStreak,
     };
+    await ensureConfiguredAdmin(user);
+    const { roles, isAdmin } = await loginRoleFields(user);
+    tokens.roles = roles;
     let accType = ["isT", "isM"];
-    if (user.isAdmin) {
-      tokens.isAdmin = user.isAdmin;
+    if (isAdmin) {
+      tokens.isAdmin = isAdmin;
       accType.push("isA", "isS");
     } else {
       tokens.isStaff = user.isStaff;
@@ -59,7 +63,6 @@ export const googleLogin = async (req, res) => {
       const staffInfo = jwt.decode(idToken);
       credDict.email = staffInfo.email;
       const staffEmail = credDict.email;
-      const adminId = `${process.env.ADMIN_ID}`;
       const staffId = `${process.env.STAFF_ID_END}`;
       if (staffEmail.includes(staffId)) {
         await User.findOne({ where: { email: staffEmail } })
@@ -112,12 +115,10 @@ export const googleLogin = async (req, res) => {
               credDict.isActive = true;
               credDict.longestStreak = 1;
               credDict.currentStreak = 1;
-              if (staffEmail === adminId) {
-                credDict.isAdmin = true;
+              // The admin role comes from user_roles (ensureConfiguredAdmin),
+              // not from a flag on the user.
+              if (staffEmail.includes(staffId)) {
                 credDict.isStaff = true;
-              } else if (staffEmail.includes(staffId)) {
-                credDict.isStaff = true;
-                credDict.isAdmin = false;
               }
               await User.create(credDict)
                 .then(async (newUser) => {
