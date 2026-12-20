@@ -1,70 +1,39 @@
 import { User } from "../models/user.js";
 import axios from "axios";
 import qs from "qs";
+import { buildProfileUpdate } from "../core/profileFields.js";
+
+// freeCodeCamp's public profile, by username. The username goes in the query
+// string (the documented form) and, as before, in the body.
+const lookupFreeCodeCamp = async (username) => {
+  const result = await axios({
+    method: "GET",
+    url: "https://api.freecodecamp.org/api/users/get-public-profile",
+    params: { username },
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    data: qs.stringify({ username }),
+  });
+  return result.data;
+};
 
 export const updateProfile = async (req, res) => {
   const userId = req.user.userId;
-  if (userId) {
-    const { freeCodeCampId } = req.body;
-    if (freeCodeCampId) {
-      const data = qs.stringify({
-        username: freeCodeCampId,
-      });
-      var config = {
-        method: "GET",
-        url: "https://api.freecodecamp.org/api/users/get-public-profile",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        data: data,
-      };
-      await axios(config)
-        .then(async (result) => {
-          if (result.data.entities) {
-            const resultData = Object.values(result.data.entities.user)[0];
-            if (
-              resultData.profileUI.isLocked === true ||
-              resultData.profileUI.showCerts === false
-            ) {
-              return res.status(400).json({
-                message:
-                  "Permission Issue. Check guide in detail and make fields public as shown.",
-              });
-            } else {
-              await User.findOne({ where: { id: userId } })
-                .then((staff) => {
-                  staff
-                    .update(req.body)
-                    .then(() =>
-                      res.status(200).json({ message: "Profile Updated" })
-                    )
-                    .catch((error) =>
-                      res.status(400).json({ error: error.message })
-                    );
-                })
-                .catch((error) =>
-                  res.status(400).json({ error: "Staff not found" })
-                );
-            }
-          } else {
-            return res.status(400).json({
-              message: "Invalid FreeCodeCamp username",
-            });
-          }
-        })
-        .catch((error) => res.status(400).json({ error: error.message }));
-    } else {
-      await User.findOne({ where: { id: userId } })
-        .then((staff) => {
-          staff
-            .update(req.body)
-            .then(() => res.status(200).json({ message: "Profile Updated" }))
-            .catch((error) => res.status(400).json({ error: error.message }));
-        })
-        .catch((error) => res.status(400).json({ error: "Staff not found" }));
+  if (!userId) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+  const checked = await buildProfileUpdate(req.body, lookupFreeCodeCamp);
+  if (checked.status !== 200) {
+    return res.status(checked.status).json({ message: checked.message });
+  }
+  try {
+    const user = await User.findOne({ where: { id: userId } });
+    if (!user) {
+      return res.status(400).json({ message: "Profile not found" });
     }
-  } else {
-    return res.status(401).json({ error: "Invalid token" });
+    await user.update(checked.update);
+    return res.status(200).json({ message: "Profile Updated" });
+  } catch (error) {
+    return res.status(400).json({ message: error.message });
   }
 };
 
@@ -85,8 +54,8 @@ export const getProfile = async (req, res) => {
           name: name,
           email: email,
           phoneNumber: phoneNumber,
-          freeCodeCampId: freeCodeCampId,
-          linkedinId: linkedinId,
+          freeCodeCampId: freeCodeCampId || "",
+          linkedinId: linkedinId || "",
         });
       })
       .catch((error) => res.status(400).json({ error: "Talent not found" }));

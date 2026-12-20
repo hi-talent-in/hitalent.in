@@ -33,11 +33,11 @@ const Profile = () => {
         setName(response.data.name);
         setEmail(response.data.email);
         setPhoneNumber(response.data.phoneNumber);
-        setFreeCodeCampId(response.data.freeCodeCampId);
-        setLinkedinId(response.data.linkedinId);
+        setFreeCodeCampId(response.data.freeCodeCampId || "");
+        setLinkedinId(response.data.linkedinId || "");
       })
       .catch((err) =>
-        err.response.status === 401
+        err?.response?.status === 401
           ? error("Please Login!!")
           : error(err?.response?.data?.message || err?.response?.data?.error)
       );
@@ -71,9 +71,13 @@ const Profile = () => {
     })
       .then(async (response) => success(response.data.message))
       .catch((err) =>
-        err.response.status === 401
+        err?.response?.status === 401
           ? error("Please Login!!")
-          : error(err.response.data.message)
+          : error(
+              err?.response?.data?.message ||
+                err?.response?.data?.error ||
+                "Could not save your profile. Try again."
+            )
       );
   };
 
@@ -129,7 +133,7 @@ const Profile = () => {
           <div className="flex flex-col w-full">
             <small>LinkedIn Profile URL:</small>{" "}
             <Input
-              placeholder="https://linkedin.com/john-wick/"
+              placeholder="https://www.linkedin.com/in/your-name"
               name="linkedin Profile"
               className="bg-transparent"
               value={linkedinId}
@@ -141,9 +145,9 @@ const Profile = () => {
           {me === "isT" && (
             <>
               <div className="flex flex-col w-full">
-                <small>FreeCodeCamp Id:</small>{" "}
+                <small>FreeCodeCamp username or profile URL:</small>{" "}
                 <Input
-                  placeholder="john007"
+                  placeholder="your-name or https://www.freecodecamp.org/your-name"
                   name="freecodecamp id"
                   className="bg-transparent"
                   value={freeCodeCampId}
